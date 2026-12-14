@@ -137,7 +137,7 @@ We noticed that although the visualizations looked nice on a normal computer scr
 
 #### 3. Making the Pi interactive
 
-A p5 sketch in a browser can't read a camera gesture, use GPIO buttons, drive an LED strip, or recognize speech offline. The browser's speech API needs Google's cloud service and doesn't work inside the Pi's kiosk browser. To connect the sketch to the hardware, we run it inside [MagicMirror² v2.38](https://github.com/MagicMirrorOrg/MagicMirror) with a custom module, [`MMM-LilyMirror`](MagicMirror/modules/MMM-LilyMirror/), that links it to the Pi's sensors and lights.
+A p5 sketch in a browser can't read a camera gesture, use GPIO buttons, drive an LED strip, or recognize speech offline. The browser's speech API needs Google's cloud service and doesn't work inside the Pi's kiosk browser. To connect the sketch to the hardware, we run it inside [MagicMirror² v2.38](https://github.com/MagicMirrorOrg/MagicMirror) with a custom module, [`MMM-LilyMirror`](https://github.com/9JAyemi/Interactive-Lab-Hub/tree/Fall2026/FinalProject/MagicMirror/modules/MMM-LilyMirror), that links it to the Pi's sensors and lights.
 
 #### The interaction flow
 
