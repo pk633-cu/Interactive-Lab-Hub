@@ -1,6 +1,6 @@
 # Smart Mirror 
 
-**Group Members** - Alina Patel (net ID), Pallavi Srinivas (net ID), Abiola Bolaji (Net ID), Pallavi Khanna (pk633)
+**Group Members** - Alina Patel (ap2599), Pallavi Srinivas (ps2269), Abiola Bolaji (ab3394), Pallavi Khanna (pk633)
 
 ## Overview
 
