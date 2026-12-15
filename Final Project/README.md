@@ -64,28 +64,34 @@ A smart mirror that has two modes: confident and calm.
 
 Interface: water lilies floating by the bottom of the mirror (tabletop arch mirror) that either begin to bloom (open) as the user moves through the interaction, or closes. There would be an LED outline on the outside of the mirror that gradually glows brighter or darker/into a different color depending on the mode.
 
-**3. The Project Timeline?**
+**3. The Project Timeline**
 
-_Experience Design/Visuals:_ November 30th
-
-_Hardware:_ December 5th
-
-_Iterative Testing:_ December 5th-10th
+| Milestone | Date |
+| :--- | :--- |
+| Experience design / visuals | November 30 |
+| Hardware | December 5 |
+| Iterative testing | December 5–10 |
+| Final presentation | December 7 |
+| Documentation | December 14 |
 
 **4. Hardware & Materials**
 
-**Mirror and display:**
+*Mirror and display*
+- 18 × 24-inch two-way mirror acrylic
+- HDMI monitor (we used an ASUS monitor, stood on its side behind the mirror)
+- Micro-HDMI-to-HDMI cable to connect the Raspberry Pi 5 to the monitor
 
-- **18 × 24-inch two-way mirror acrylic**
-- **HDMI monitor** - the 12 × 20-inch one may work; need to confirm its outer dimensions and that it fits behind the arch
-- **Micro-HDMI-to-HDMI cable** - connects the Raspberry Pi 5 to the monitor
+*Electronics and interaction*
+- Raspberry Pi 5
+- MicroSD card, 32 GB or larger
+- USB-C power supply for the Pi
+- 5 V addressable RGB LED strip. We planned about 2.5 m at 30 LEDs/m and ended up using a full 5 m reel at 60 LEDs/m (300 LEDs).
+- 5 V 5 A power supply for the LED strip
+- USB webcam with a built-in microphone (gestures and voice)
+- 2 push buttons (backup input)
 
-**Electronics and interaction:**
-
-- **Raspberry Pi 5**
-- **MicroSD card, 32 GB or larger**
-- **USB-C power supply for the Pi** - Pi’s power separate from its HDMI connection
-- **About 2.5 meters of 5V addressable RGB LED strip**, ideally around 30 LEDs per meter, to allow room to route it around the arch
+*Frame*
+- Plywood, screws, and a metal bracket to hold the monitor
 
 **5. Fallback Plan**
 
@@ -137,7 +143,7 @@ We noticed that although the visualizations looked nice on a normal computer scr
 
 #### 3. Making the Pi interactive
 
-A p5 sketch in a browser can't read a camera gesture, use GPIO buttons, drive an LED strip, or recognize speech offline. The browser's speech API needs Google's cloud service and doesn't work inside the Pi's kiosk browser. To connect the sketch to the hardware, we run it inside [MagicMirror² v2.38](https://github.com/MagicMirrorOrg/MagicMirror) with a custom module, [`MMM-LilyMirror`](MagicMirror/modules/MMM-LilyMirror/), that links it to the Pi's sensors and lights.
+A p5 sketch in a browser can't read a camera gesture, use GPIO buttons, drive an LED strip, or recognize speech offline. The browser's speech API needs Google's cloud service and doesn't work inside the Pi's kiosk browser. To connect the sketch to the hardware, we run it inside [MagicMirror² v2.38](https://github.com/MagicMirrorOrg/MagicMirror) with a custom module, [`MMM-LilyMirror`](https://github.com/9JAyemi/Interactive-Lab-Hub/tree/Fall2026/FinalProject/MagicMirror/modules/MMM-LilyMirror), that links it to the Pi's sensors and lights.
 
 #### The interaction flow
 
@@ -208,22 +214,22 @@ A 👎 thumbs down leaves any mode and returns to the menu.
 
 #### Code
 
-All of the code is in [`MagicMirror/`](MagicMirror/).
+All of the code is in [`MagicMirror/`](https://github.com/9JAyemi/Interactive-Lab-Hub/tree/Fall2026/FinalProject/MagicMirror).
 
 | File | What it does |
 | :--- | :--- |
-| [`config/config.js`](MagicMirror/config/config.js) | Loads MMM-LilyMirror full screen and sets the pins, LED count, brightness, microphone, and Python environments |
-| [`MMM-LilyMirror.js`](MagicMirror/modules/MMM-LilyMirror/MMM-LilyMirror.js) | Shows the sketch in a full-screen iframe, sends buttons, gestures, and transcripts to it, and reads `getLedState()` every 50 ms |
-| [`node_helper.js`](MagicMirror/modules/MMM-LilyMirror/node_helper.js) | Starts the Python helpers, passes JSON lines back and forth, restarts a helper if it crashes (up to 5 times), and sets the monitor brightness at start-up |
-| [`sketch/sketch.js`](MagicMirror/modules/MMM-LilyMirror/sketch/sketch.js) | The p5.js visualizer: water, lilies, text, the Idle → Menu → Confident/Calm/Stretch flow, LED colours, and music. Every setting is in `CONFIG` at the top |
-| [`sketch/mirror-bridge.js`](MagicMirror/modules/MMM-LilyMirror/sketch/mirror-bridge.js) | Stands in for the browser's `SpeechRecognition` (which needs Google's cloud and doesn't work in Electron) and passes on transcripts from the Pi's offline recognizer, so `sketch.js` runs unchanged |
-| [`hardware/gesture_listener.py`](MagicMirror/modules/MMM-LilyMirror/hardware/gesture_listener.py) | Turns MediaPipe hand landmarks into thumbs up / down / open palm / fist. A gesture has to be held for 0.5 s, followed by a 1.5 s cooldown |
-| [`hardware/voice_listener.py`](MagicMirror/modules/MMM-LilyMirror/hardware/voice_listener.py) | Offline speech. Default: a sherpa-onnx streaming Zipformer that reacts about 0.3 s after the last word. Alternative: Silero VAD + faster-whisper `tiny.en` (about 1.4 s) |
-| [`hardware/mirror_hw.py`](MagicMirror/modules/MMM-LilyMirror/hardware/mirror_hw.py) | GPIO buttons (gpiozero) and the LED strip (Pi 5 NeoPixel driver, or `pi5neo` over SPI) |
-| [`hardware/screen_brightness.py`](MagicMirror/modules/MMM-LilyMirror/hardware/screen_brightness.py) | Turns the monitor's own brightness up to the maximum over HDMI (DDC/CI), so the picture shows through the acrylic |
-| [`hardware/led_test.py`](MagicMirror/modules/MMM-LilyMirror/hardware/led_test.py), [`led_count.py`](MagicMirror/modules/MMM-LilyMirror/hardware/led_count.py) | Test the LED strip and count its LEDs |
-| [`hardware/get_models.sh`](MagicMirror/modules/MMM-LilyMirror/hardware/get_models.sh) | Downloads the streaming speech model (not stored in git) |
-| [`update-sketch.sh`](MagicMirror/modules/MMM-LilyMirror/update-sketch.sh) | Pulls the latest `sketch.js` from the team's p5 web editor sketch |
+| [`config/config.js`](https://github.com/9JAyemi/Interactive-Lab-Hub/blob/Fall2026/FinalProject/MagicMirror/config/config.js) | Loads MMM-LilyMirror full screen and sets the pins, LED count, brightness, microphone, and Python environments |
+| [`MMM-LilyMirror.js`](https://github.com/9JAyemi/Interactive-Lab-Hub/blob/Fall2026/FinalProject/MagicMirror/modules/MMM-LilyMirror/MMM-LilyMirror.js) | Shows the sketch in a full-screen iframe, sends buttons, gestures, and transcripts to it, and reads `getLedState()` every 50 ms |
+| [`node_helper.js`](https://github.com/9JAyemi/Interactive-Lab-Hub/blob/Fall2026/FinalProject/MagicMirror/modules/MMM-LilyMirror/node_helper.js) | Starts the Python helpers, passes JSON lines back and forth, restarts a helper if it crashes (up to 5 times), and sets the monitor brightness at start-up |
+| [`sketch/sketch.js`](https://github.com/9JAyemi/Interactive-Lab-Hub/blob/Fall2026/FinalProject/MagicMirror/modules/MMM-LilyMirror/sketch/sketch.js) | The p5.js visualizer: water, lilies, text, the Idle → Menu → Confident/Calm/Stretch flow, LED colours, and music. Every setting is in `CONFIG` at the top |
+| [`sketch/mirror-bridge.js`]((https://github.com/9JAyemi/Interactive-Lab-Hub/blob/Fall2026/FinalProject/MagicMirror/modules/MMM-LilyMirror/sketch/mirror-bridge.js)) | Stands in for the browser's `SpeechRecognition` (which needs Google's cloud and doesn't work in Electron) and passes on transcripts from the Pi's offline recognizer, so `sketch.js` runs unchanged |
+| [`hardware/gesture_listener.py`](https://github.com/9JAyemi/Interactive-Lab-Hub/blob/Fall2026/FinalProject/MagicMirror/modules/MMM-LilyMirror/hardware/gesture_listener.py) | Turns MediaPipe hand landmarks into thumbs up / down / open palm / fist. A gesture has to be held for 0.5 s, followed by a 1.5 s cooldown |
+| [`hardware/voice_listener.py`](https://github.com/9JAyemi/Interactive-Lab-Hub/blob/Fall2026/FinalProject/MagicMirror/modules/MMM-LilyMirror/hardware/voice_listener.py) | Offline speech. Default: a sherpa-onnx streaming Zipformer that reacts about 0.3 s after the last word. Alternative: Silero VAD + faster-whisper `tiny.en` (about 1.4 s) |
+| [`hardware/mirror_hw.py`](https://github.com/9JAyemi/Interactive-Lab-Hub/blob/Fall2026/FinalProject/MagicMirror/modules/MMM-LilyMirror/hardware/mirror_hw.py)| GPIO buttons (gpiozero) and the LED strip (Pi 5 NeoPixel driver, or `pi5neo` over SPI) |
+| [`hardware/screen_brightness.py`](https://github.com/9JAyemi/Interactive-Lab-Hub/blob/Fall2026/FinalProject/MagicMirror/modules/MMM-LilyMirror/hardware/screen_brightness.py) | Turns the monitor's own brightness up to the maximum over HDMI (DDC/CI), so the picture shows through the acrylic |
+| [`hardware/led_test.py`](https://github.com/9JAyemi/Interactive-Lab-Hub/blob/Fall2026/FinalProject/MagicMirror/modules/MMM-LilyMirror/hardware/led_test.py), [`led_count.py`](https://github.com/9JAyemi/Interactive-Lab-Hub/blob/Fall2026/FinalProject/MagicMirror/modules/MMM-LilyMirror/hardware/led_count.py)| Test the LED strip and count its LEDs |
+| [`hardware/get_models.sh`](https://github.com/9JAyemi/Interactive-Lab-Hub/blob/Fall2026/FinalProject/MagicMirror/modules/MMM-LilyMirror/hardware/get_models.sh) | Downloads the streaming speech model (not stored in git) |
+| [`update-sketch.sh`](https://github.com/9JAyemi/Interactive-Lab-Hub/blob/Fall2026/FinalProject/MagicMirror/modules/MMM-LilyMirror/update-sketch.sh) | Pulls the latest `sketch.js` from the team's p5 web editor sketch |
 
 **Gesture detection.** MediaPipe returns 21 landmarks for each hand.
 - *Thumbs up/down:* the four fingers must be curled (each fingertip closer to the wrist than its middle joint), and the thumb must be stretched out and point mostly straight up or down, past every other landmark.
